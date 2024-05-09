@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "T-TrackerV2",
-    "slug": "T-TrackerV2",
+    "slug": "t-trackerv2",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -21,10 +21,17 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.ibraha18.ttrackerv2"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "997f1c4a-39da-4c01-a8ec-63950960be78"
+      }
+    },
+    "owner": "ibraha18"
   }
 }
