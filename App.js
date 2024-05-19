@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { StyleSheet } from "react-native";
 import "expo-dev-client";
@@ -7,14 +7,18 @@ import MainScreens from "./src/navigation/MainScreens";
 import SideMenuNavi from "./src/navigation/SideMenuNavi";
 import { NavigationContainer } from "@react-navigation/native";
 import AuthenticationNavi from "./src/navigation/AuthenticationNavi";
+import { UserContextLogIn } from "./src/user";
 
 export default function App() {
+  const [user, setUser] = useState(null);
   return (
     <GestureHandlerRootView style={styles.container}>
       <StatusBar style="auto" />
-      <NavigationContainer>
-        <SideMenuNavi />
-      </NavigationContainer>
+      <UserContextLogIn.Provider value={{ user, setUser }}>
+        <NavigationContainer>
+          {user ? <SideMenuNavi /> : <AuthenticationNavi />}
+        </NavigationContainer>
+      </UserContextLogIn.Provider>
     </GestureHandlerRootView>
   );
 }

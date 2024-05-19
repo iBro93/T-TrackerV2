@@ -1,19 +1,58 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getAuth, initializeAuth } from "firebase/auth";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  updateDoc,
+  doc,
+  deleteDoc,
+  setDoc,
+  query,
+  where,
+} from "firebase/firestore";
+import {
+  getAuth,
+  initializeAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut,
+  deleteUser,
+} from "firebase/auth";
+import "@react-native-firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDhd9dExbgVskcVkMoGmQxw0PRrin5gS_Y",
-  authDomain: "t-tracker-422315.firebaseapp.com",
-  projectId: "t-tracker-422315",
-  storageBucket: "t-tracker-422315.appspot.com",
-  messagingSenderId: "137410298962",
-  appId: "1:137410298962:web:fa73fa45d8fe756a0f8b8b",
-  measurementId: "G-TWQTJ6GRP2",
+  apiKey: "AIzaSyBXOYB5wGk1J-8-5vtIpcK9VYzboAjA9UQ",
+  authDomain: "t-tracker-r-6ef1e.firebaseapp.com",
+  projectId: "t-tracker-r-6ef1e",
+  storageBucket: "t-tracker-r-6ef1e.appspot.com",
+  messagingSenderId: "281204556483",
+  appId: "1:281204556483:web:4c0a06cfc9625dd527d876",
+  measurementId: "G-WHY292BRFW",
 };
 
 const app = initializeApp(firebaseConfig);
+
 const auth = getAuth(app);
 
-export { auth };
-//android 137410298962-vb96tf8nls18i5jjvcn8d194f10svdag.apps.googleusercontent.com
+const db = getFirestore(app);
+
+export {
+  auth,
+  db,
+  app,
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  updateDoc,
+  doc,
+  deleteDoc,
+  setDoc,
+  query,
+  where,
+};
+
+// 131278776932-ieaujqu5una90es0n391b26pv6grc6l8.apps.googleusercontent.com

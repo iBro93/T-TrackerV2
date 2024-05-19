@@ -12,15 +12,42 @@ import { MaterialIcons, AntDesign, Entypo } from "@expo/vector-icons";
 import { TouchableOpacity } from "react-native-gesture-handler";
 import TaskScreen from "../screens/TaskScreen";
 import NewTask from "../screens/NewTask";
+import { UserContextLogIn } from "../user";
+import { useContext } from "react";
+import EditTask from "../screens/EditTask";
 
 const SideMenuNavi = () => {
+  const navigator = useNavigation();
+  const { setUser } = useContext(UserContextLogIn);
+
   const Drawer = createDrawerNavigator();
 
   const onPressLogout = () => {
-    Alert.alert("logout pressed");
+    setUser(null);
   };
   const onPressDots = () => {
     Alert.alert("Dots pressed");
+  };
+  const onPressDotsTask = () => {
+    Alert.alert("Task Options", "What would you like to do with this task?", [
+      {
+        text: "Edit",
+        onPress: () => {
+          navigator.navigate("EditTask");
+        },
+      },
+      {
+        text: "Delete",
+        onPress: () => {
+          // Code to handle deleting the task
+        },
+        style: "destructive",
+      },
+      {
+        text: "Cancel",
+        style: "cancel",
+      },
+    ]);
   };
 
   return (
@@ -92,6 +119,32 @@ const SideMenuNavi = () => {
       <Drawer.Screen
         name="TaskScreen"
         component={TaskScreen}
+        options={{
+          headerStyle: {
+            backgroundColor: "#f2e9da",
+          },
+          headerRight: () => (
+            <TouchableOpacity
+              onPress={onPressDotsTask}
+              style={{ paddingRight: 12 }}
+            >
+              <Entypo name="dots-three-vertical" size={24} color="black" />
+            </TouchableOpacity>
+          ),
+        }}
+      />
+      <Drawer.Screen
+        name="NewTask"
+        component={NewTask}
+        options={{
+          headerStyle: {
+            backgroundColor: "#f2e9da",
+          },
+        }}
+      />
+      <Drawer.Screen
+        name="EditTask"
+        component={EditTask}
         options={{
           headerStyle: {
             backgroundColor: "#f2e9da",

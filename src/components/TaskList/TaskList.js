@@ -1,16 +1,33 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Text, View, StyleSheet, SafeAreaView, ScrollView } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import Task from "../Task";
 import { AntDesign } from "@expo/vector-icons";
+import { TouchableOpacity } from "react-native-gesture-handler";
 
+// TaskList component is a list of tasks with a title.
 const TaskList = ({ Title, data }) => {
+  const navigation = useNavigation();
+
+  // Tiltle is the title of the list and data is the array of tasks.
+
+  // variables to control the visibility of the list and the arrow direction
   const [isArrowDown, setArrowDirection] = useState(true);
   const [isListVisible, setListVisible] = useState(true);
 
+  // variable to store the tasks
+  // ...existing code...
+
+  const [tasks, setTasks] = useState([]);
+
+  // function to toggle the visibility of the list and the arrow direction
   const toggleListVisibility = () => {
     setListVisible(!isListVisible);
     setArrowDirection(!isArrowDown);
+  };
+
+  const onPressTask = (data) => {
+    navigation.navigate("TaskScreen", data);
   };
 
   return (
@@ -25,14 +42,21 @@ const TaskList = ({ Title, data }) => {
           />{" "}
         </Text>
         {isListVisible && (
-          <ScrollView>
-            <Task
-              TaskText={"TEST Task"}
-              Catagory={"Home"}
-              Date={"11.09.2001"}
-              Time={"00:00"}
-              Priority={"Low"}
-            />
+          <ScrollView data={data} key={data.id}>
+            {data.map((data) => (
+              <TouchableOpacity key={data.id} onPress={() => onPressTask(data)}>
+                <Task
+                  TaskText={data.title}
+                  Catagory={data.category}
+                  Date={data.dueDate}
+                  Time={data.dueTime}
+                  Priority={data.priority}
+                  Reminder={data.reminder}
+                  Discription={data.description}
+                  Repeat={data.repeat}
+                />
+              </TouchableOpacity>
+            ))}
           </ScrollView>
         )}
       </View>

@@ -17,142 +17,250 @@ import { useNavigation } from "@react-navigation/native";
 import { TextInput, TouchableOpacity } from "react-native-gesture-handler";
 import { AntDesign } from "@expo/vector-icons";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-const HomeScreen = () => {
-  const [isArrowDown, setArrowDirection] = useState(true);
-  const [modalVisible, setModalVisible] = useState(false);
+import PriorityScreen from "../PriorityScreen/PriorityScreen";
+import NewTask from "../NewTask/NewTask";
 
-  const toggleListVisibility = () => {
-    setArrowDirection(!isArrowDown);
+const HomeScreen = () => {
+  //fake data for testing
+  const tasks = [
+    {
+      id: "1",
+      title: "Complete project proposal",
+      description: "Write a detailed proposal for the new project",
+      subtask: [
+        "Research market trends",
+        "Define project scope",
+        "Create project timeline",
+        "Gather necessary resources",
+        "Prepare budget",
+      ],
+      category: "Work",
+      priority: "High",
+      dueDate: "2024-05-19T14:00:00",
+      reminder: "2024-05-17T18:00:00",
+      repeat: "Weekly",
+      isDone: false,
+    },
+    {
+      id: "2",
+      title: "Buy groceries",
+      description: "Purchase items for the week",
+      subtask: ["Milk", "Eggs", "Bread", "Vegetables", "Fruits"],
+      category: "Shopping",
+      priority: "Low",
+      dueDate: "2024-05-16T16:37:21.804Z",
+      reminder: "2024-05-15T10:37:21.804Z",
+      repeat: "Weekly",
+      isDone: false,
+    },
+    {
+      id: "3",
+      title: "Clean the house",
+      description: "Tidy up all rooms and do the laundry",
+      subtask: ["Dust furniture", "Vacuum floors", "Wash dishes", "Do laundry"],
+      category: "Home",
+      priority: "Medium",
+      dueDate: "2024-05-17T10:37:21.804Z",
+      reminder: "2024-05-16T10:37:21.804Z",
+      repeat: "Weekly",
+      isDone: false,
+    },
+    {
+      id: "4",
+      title: "Exercise",
+      description: "Go for a run or do a workout",
+      subtask: [
+        "Warm up",
+        "Cardio exercises",
+        "Strength training",
+        "Cool down",
+      ],
+      category: "Personal",
+      priority: "Medium",
+      dueDate: "2024-05-18T18:00:00.804Z",
+      reminder: "2024-05-18T17:30:00.804Z",
+      repeat: "Daily",
+      isDone: false,
+    },
+    {
+      id: "5",
+      title: "Read a book",
+      description: "Spend some time reading a book",
+      subtask: ["Choose a book", "Find a comfortable spot", "Enjoy reading"],
+      category: "Study",
+      priority: "Low",
+      dueDate: "2024-05-19T20:00:00.804Z",
+      reminder: "2024-05-18T19:30:00.804Z",
+      repeat: "Weekly",
+      isDone: false,
+    },
+    {
+      id: "6",
+      title: "Finish coding assignment",
+      description:
+        "Complete the coding assignment for the software development course",
+      subtask: ["Implement feature A", "Test feature B", "Refactor code"],
+      category: "Study",
+      priority: "High",
+      dueDate: "2024-05-20T23:59:00.804Z",
+      reminder: "2024-05-19T18:00:00.804Z",
+      repeat: "None",
+      isDone: false,
+    },
+    {
+      id: "7",
+      title: "Plan vacation",
+      description: "Research and plan a vacation trip",
+      subtask: [
+        "Choose destination",
+        "Book flights",
+        "Reserve accommodation",
+        "Plan activities",
+      ],
+      category: "Other",
+      priority: "Medium",
+      dueDate: "2024-05-21T12:00:00.804Z",
+      reminder: "2024-05-20T18:00:00.804Z",
+      repeat: "None",
+      isDone: false,
+    },
+    {
+      id: "8",
+      title: "Attend team meeting",
+      description: "Join the weekly team meeting to discuss project progress",
+      subtask: [
+        "Prepare meeting agenda",
+        "Review project updates",
+        "Provide status report",
+      ],
+      category: "Work",
+      priority: "Medium",
+      dueDate: "2024-05-22T15:00:00.804Z",
+      reminder: "2024-05-22T14:30:00.804Z",
+      repeat: "Weekly",
+      isDone: false,
+    },
+    {
+      id: "9",
+      title: "Call parents",
+      description: "Give parents a call to catch up and chat",
+      subtask: [],
+      category: "Personal",
+      priority: "Low",
+      dueDate: "2024-05-23T19:00:00.804Z",
+      reminder: "2024-05-23T18:30:00.804Z",
+      repeat: "Monthly",
+      isDone: false,
+    },
+    {
+      id: "10",
+      title: "Update resume",
+      description: "Revise and update the resume for job applications",
+      subtask: [
+        "Add recent work experience",
+        "Highlight key skills",
+        "Proofread for errors",
+      ],
+      category: "Work",
+      priority: "High",
+      dueDate: "2024-05-24T17:00:00.804Z",
+      reminder: "2024-05-24T16:30:00.804Z",
+      repeat: "None",
+      isDone: false,
+    },
+  ];
+
+  const [newTaskTitle, setNewTaskTitle] = useState("");
+  const [newTaskDescription, setNewTaskDescription] = useState("");
+
+  //function to add new task
+  const addNewTask = () => {
+    const newTask = {
+      id: tasks.length + 1,
+      title: newTaskTitle,
+      description: newTaskDescription,
+      subtask: [],
+      category: "",
+      priority: "",
+      dueDate: "",
+      dueTime: "",
+      reminders: "",
+      isDone: false,
+    };
+
+    setNewTaskTitle("");
+    setNewTaskDescription("");
+
+    setTasks([...tasks, newTask]);
   };
 
+  const [newTaks, setNewTask] = useState("");
+
+  const onPressNewTaskTEST = () => {
+    setNewTask("New Task");
+  };
+
+  const [isArrowDown, setArrowDirection] = useState(true);
+  const [isPriorArrowDown, setPriorArrowDirection] = useState(true);
+  const [modalVisible, setModalVisible] = useState(false);
   const navigation = useNavigation();
+
+  const [isPriorListVisible, setPriorListVisible] = useState(true);
+  const [isListVisible, setListVisible] = useState(true);
+
+  const toggleListVisibility = () => {
+    setListVisible(!isListVisible);
+    setArrowDirection(!isArrowDown);
+  };
+  const togglePriorListVisibility = () => {
+    setPriorListVisible(!isPriorListVisible);
+    setPriorArrowDirection(!isPriorArrowDown);
+  };
+
   const onPressNewTask = () => {
     setModalVisible(true);
   };
+
+  // Sort tasks by date
+  // Sort tasks by date and time
+  const sortedTasks = tasks.sort((a, b) => {
+    const dateA = new Date(a.dueDate);
+    const dateB = new Date(b.dueDate);
+    return dateA - dateB;
+  });
+
+  // Get today's date
+
+  const today = new Date();
+
+  // Filter tasks into three main lists: previous, today, future
+  const previousTasks = sortedTasks.filter((task) => {
+    const taskDate = new Date(task.dueDate);
+    return taskDate < today;
+  });
+
+  const todayTasks = sortedTasks.filter((task) => {
+    const taskDate = new Date(task.dueDate);
+    return taskDate.toDateString() === today.toDateString();
+  });
+
+  const futureTasks = sortedTasks.filter((task) => {
+    const taskDate = new Date(task.dueDate);
+    return taskDate > today;
+  });
+
+  const NewTaskScreen = () => {
+    navigation.navigate("NewTask");
+  };
+
   return (
     <SafeAreaView style={styles.root}>
       <ScrollView style={styles.Middele_Section}>
-        <TaskList Title={"Previos"} />
+        <TaskList Title={"Previous"} data={previousTasks} />
+        <TaskList Title={"Today"} data={todayTasks} />
+        <TaskList Title={"Future"} data={futureTasks} />
       </ScrollView>
 
-      <Modal
-        animationType="fade"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => {
-          setModalVisible(!modalVisible);
-        }}
-      >
-        <View style={styles.centeredView}>
-          <View style={styles.modalView}>
-            <Text style={styles.modalText}>New Task</Text>
-            <TextInput
-              style={{
-                backgroundColor: "#e0e0e0",
-                width: "100%",
-                height: 60,
-                padding: 5,
-                borderRadius: 10,
-                borderColor: "black",
-                borderWidth: 1,
-                marginBottom: 5,
-              }}
-              fontSize={16}
-              inputMode="text"
-              placeholder="Title"
-            ></TextInput>
-            <TextInput
-              style={{
-                backgroundColor: "#e0e0e0",
-                width: "100%",
-                height: 150,
-                padding: 5,
-                borderRadius: 10,
-                borderColor: "black",
-                borderWidth: 1,
-                paddingBottom: 115,
-              }}
-              fontSize={16}
-              inputMode="text"
-              numberOfLines={5}
-              placeholder="Description"
-              multiline={true}
-            ></TextInput>
-            <View>
-              <TouchableOpacity
-                style={styles.Categories}
-                onPress={toggleListVisibility}
-              >
-                <MaterialCommunityIcons
-                  name="shape-plus"
-                  size={24}
-                  color="black"
-                />
-
-                <Text style={{ paddingLeft: 10, fontSize: 18, marginRight: 5 }}>
-                  Categories
-                </Text>
-                <AntDesign
-                  name={isArrowDown ? "caretdown" : "caretup"}
-                  size={16}
-                  color="black"
-                />
-              </TouchableOpacity>
-            </View>
-            <View>
-              <TouchableOpacity
-                style={styles.Priority}
-                onPress={toggleListVisibility}
-              >
-                <MaterialCommunityIcons
-                  name="arrow-split-horizontal"
-                  size={24}
-                  color="black"
-                />
-
-                <Text style={{ paddingLeft: 10, fontSize: 18, marginRight: 5 }}>
-                  Priority
-                </Text>
-                <AntDesign
-                  name={isArrowDown ? "caretdown" : "caretup"}
-                  size={16}
-                  color="black"
-                />
-              </TouchableOpacity>
-            </View>
-            <Pressable onPress={() => setModalVisible(!modalVisible)}>
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-evenly",
-                  alignSelf: "stretch",
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 20,
-                    margin: 15,
-                    textAlign: "left",
-                    color: "#6980d2",
-                  }}
-                >
-                  Save
-                </Text>
-                <Text
-                  style={{
-                    fontSize: 20,
-                    margin: 15,
-                    textAlign: "right",
-                    color: "#c61010",
-                  }}
-                >
-                  Cancel
-                </Text>
-              </View>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
       <View
         style={{
           alignContent: "center",
@@ -161,7 +269,7 @@ const HomeScreen = () => {
       >
         <TouchableOpacity
           style={{ width: "100%", alignItems: "center" }}
-          onPress={onPressNewTask}
+          onPress={NewTaskScreen}
         >
           <BlueButton
             Width={"30%"}
@@ -231,25 +339,10 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   modalText: {
+    fontWeight: "600",
     fontSize: 20,
     margin: 15,
     textAlign: "center",
-  },
-  Categories: {
-    height: 50,
-    justifyContent: "flex-start",
-    alignItems: "center",
-    flexDirection: "row",
-    paddingLeft: 10,
-    // backgroundColor: "cyan",
-  },
-  Priority: {
-    height: 50,
-    justifyContent: "flex-start",
-    flexDirection: "row",
-    paddingLeft: 10,
-    //backgroundColor: "green",
-    alignItems: "center",
   },
 });
 

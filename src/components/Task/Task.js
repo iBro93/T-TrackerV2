@@ -1,26 +1,74 @@
 import React, { useState } from "react";
-import {
-  Text,
-  View,
-  StyleSheet,
-  TouchableHighlight,
-  TouchableOpacity,
-} from "react-native";
+import { Text, View, StyleSheet } from "react-native";
 import CheckBox from "../CheckBox/CheckBox";
 import { useNavigation } from "@react-navigation/native";
 import {
   MaterialIcons,
-  Feather,
   FontAwesome6,
   MaterialCommunityIcons,
 } from "@expo/vector-icons";
 
-const Task = ({ TaskText, Time, Date, Priority, Catagory }) => {
+const Task = ({
+  TaskText,
+  Date,
+  Priority,
+  Catagory,
+  Reminder,
+  Discription,
+  Repeat,
+}) => {
   const [isSelected, setSelection] = useState(false);
   const navigation = useNavigation();
-  const onPressTask = () => {
-    navigation.navigate("TaskScreen");
-  };
+
+  // navigate to the TaskScreen when a task is pressed and pass the task data.
+
+  const DateAndTime = Date.split("T");
+  const Datef = DateAndTime[0];
+  const Timef = DateAndTime[1].split(":");
+
+  // Icon for the reminder, description, and repeat
+  if (Reminder.length > 0) {
+    var iconNameR = {
+      name: "alarm",
+      color: "black",
+      librarry: MaterialIcons,
+    };
+  } else {
+    var iconNameR = {
+      name: "alarm-off",
+      color: "black",
+      librarry: MaterialIcons,
+    };
+  }
+
+  if (Discription.length > 0) {
+    var iconNameD = {
+      name: "note-outline",
+      color: "black",
+      librarry: MaterialCommunityIcons,
+    };
+  } else {
+    var iconNameD = {
+      name: "note-off-outline",
+      color: "black",
+      librarry: MaterialCommunityIcons,
+    };
+  }
+
+  if (Repeat.length > 0) {
+    var iconNameRR = {
+      name: "repeat",
+      color: "black",
+      librarry: MaterialCommunityIcons,
+    };
+  } else {
+    var iconNameRR = {
+      name: "repeat-off",
+      color: "black",
+      librarry: MaterialCommunityIcons,
+    };
+  }
+
   if (Priority === "High") {
     var iconName = {
       name: "keyboard-double-arrow-up",
@@ -30,7 +78,7 @@ const Task = ({ TaskText, Time, Date, Priority, Catagory }) => {
   } else if (Priority === "Medium") {
     var iconName = {
       name: "equals",
-      color: "#fa1515",
+      color: "#D0B85D",
       librarry: FontAwesome6,
     };
   } else if (Priority === "Low") {
@@ -43,53 +91,70 @@ const Task = ({ TaskText, Time, Date, Priority, Catagory }) => {
     var iconName = { name: "minus", color: "#000000", librarry: FontAwesome6 };
 
   return (
-    <TouchableOpacity onPress={onPressTask}>
-      <View style={styles.root}>
-        <View style={styles.SelectIcon}>
-          <CheckBox
-            isChecked={isSelected}
-            onCheck={() => setSelection(!isSelected)}
-            Size={24}
-          />
-        </View>
-        <View style={styles.Task_Section}>
-          <View style={styles.section_2_Top}>
-            <View style={styles.section_2_Top_Left}>
-              <Text style={styles.title}>{TaskText}</Text>
-            </View>
-            <View style={styles.section_2_Top_Right}>
-              <Text>{Catagory}</Text>
-            </View>
+    <View style={styles.root}>
+      <View style={styles.SelectIcon}>
+        <CheckBox
+          isChecked={isSelected}
+          onCheck={() => setSelection(!isSelected)}
+          Size={24}
+        />
+      </View>
+      <View style={styles.Task_Section}>
+        <View style={styles.section_2_Top}>
+          <View style={styles.section_2_Top_Left}>
+            <Text style={styles.title}>{TaskText}</Text>
           </View>
+          <View style={styles.section_2_Top_Right}>
+            <Text>{Catagory}</Text>
+          </View>
+        </View>
 
-          <View style={styles.Bottom_Section}>
-            <View style={styles.Date_Time_Section}>
-              <Text>{Time + " " + Date}</Text>
-            </View>
-            <View style={styles.Icone_Section}>
-              <MaterialIcons name="alarm" size={18} color="black" />
-              <MaterialCommunityIcons
-                name="note-text-outline"
-                size={18}
-                color="black"
-              />
-              <Feather name="repeat" size={18} color="black" />
-            </View>
+        <View style={styles.Bottom_Section}>
+          <View style={styles.Date_Time_Section}>
+            <Text style={{ fontWeight: "600" }}>
+              {"Date: " + Datef + " " + ", Time: " + Timef[0] + ":" + Timef[1]}
+            </Text>
           </View>
-        </View>
-        <View style={styles.section_3}>
-          <Text>Priority:</Text>
-          {iconName && (
-            <iconName.librarry
-              name={iconName.name}
-              size={22}
-              color={iconName.color}
-              paddingLeft={5}
-            />
-          )}
+          <View style={styles.Icone_Section}>
+            {iconNameR && (
+              <iconNameR.librarry
+                name={iconNameR.name}
+                size={16}
+                color={iconNameR.color}
+                paddingLeft={5}
+              />
+            )}
+            {iconNameD && (
+              <iconNameD.librarry
+                name={iconNameD.name}
+                size={16}
+                color={iconNameD.color}
+                paddingLeft={5}
+              />
+            )}
+            {iconNameRR && (
+              <iconNameRR.librarry
+                name={iconNameRR.name}
+                size={16}
+                color={iconNameRR.color}
+                paddingLeft={5}
+              />
+            )}
+          </View>
         </View>
       </View>
-    </TouchableOpacity>
+      <View style={styles.section_3}>
+        <Text style={{ fontWeight: "600" }}>Priority:</Text>
+        {iconName && (
+          <iconName.librarry
+            name={iconName.name}
+            size={22}
+            color={iconName.color}
+            paddingLeft={5}
+          />
+        )}
+      </View>
+    </View>
   );
 };
 
@@ -122,7 +187,6 @@ const styles = StyleSheet.create({
     flex: 0.7,
     justifyContent: "center",
     alignItems: "flex-start",
-    paddingLeft: 5,
   },
   Icone_Section: {
     flex: 0.3,

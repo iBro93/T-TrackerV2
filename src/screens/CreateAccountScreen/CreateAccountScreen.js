@@ -6,24 +6,43 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  TextInput,
+  Button,
+  Alert,
 } from "react-native";
 import InputField from "../../components/InputField";
 import BlueButton from "../../components/BlueButton";
 import { AntDesign } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { auth } from "../../firebase/firebaseConfig";
 
 const CreateAccountScreen = () => {
+  //variable for navigation
+  const navigation = useNavigation();
+
+  //variables for the user's first name, last name, age, email, and password
   const [userFname, setUserFname] = useState("");
   const [userLname, setUserLname] = useState("");
-  const [userAge, setUserAge] = useState(0);
+  const [userAge, setUserAge] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleCreateAccount = () => {
-    // Handle account creation here
+  //function to handle the create account
+  const handleCreateAccount = async () => {
+    createUserWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        const user = userCredential.user;
+        navigation.navigate("LogIn");
+      })
+      .catch((error) => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        Alert.alert("Error" + errorCode, errorMessage);
+      });
   };
 
-  const navigation = useNavigation();
+  //function to handle the back button
   const onPressBack = () => {
     navigation.goBack();
   };
@@ -55,41 +74,92 @@ const CreateAccountScreen = () => {
           </Text>
         </View>
 
-        <View style={{ flex: 0.066, flexDirection: "row" }}>
-          <InputField
+        <View style={{ flexDirection: "row" }}>
+          <TextInput
             placeholder="First Name"
             value={userFname}
             onChangeText={setUserFname}
-            flex={1}
-          />
-          <InputField
+            style={{
+              margin: 10,
+              backgroundColor: "#e0e0e0",
+              width: "45%",
+              height: 55,
+              borderRadius: 10,
+              borderColor: "black",
+              borderWidth: 1,
+              paddingLeft: 7,
+              fontSize: 16,
+            }}
+          ></TextInput>
+          <TextInput
             placeholder="Last Name"
             value={userLname}
             onChangeText={setUserLname}
-            secureTextEntry
-            flex={1}
-          />
+            style={{
+              margin: 10,
+              backgroundColor: "#e0e0e0",
+              width: "45%",
+              height: 55,
+              borderRadius: 10,
+              borderColor: "black",
+              borderWidth: 1,
+              paddingLeft: 7,
+              fontSize: 16,
+            }}
+          ></TextInput>
         </View>
         <View style={{ flex: 0.2 }}>
-          <InputField
+          <TextInput
             placeholder="Date of Birth"
             value={userAge}
             onChangeText={setUserAge}
-            flex={1}
-          />
-          <InputField
+            autoCapitalize="none"
+            style={{
+              margin: 10,
+              backgroundColor: "#e0e0e0",
+              width: "95%",
+              height: 55,
+              borderRadius: 10,
+              borderColor: "black",
+              borderWidth: 1,
+              paddingLeft: 7,
+              fontSize: 16,
+            }}
+          ></TextInput>
+          <TextInput
             placeholder="Email"
             value={email}
             onChangeText={setEmail}
-            flex={1}
-          />
-          <InputField
+            autoCapitalize="none"
+            style={{
+              margin: 10,
+              backgroundColor: "#e0e0e0",
+              width: "95%",
+              height: 55,
+              borderRadius: 10,
+              borderColor: "black",
+              borderWidth: 1,
+              paddingLeft: 7,
+              fontSize: 16,
+            }}
+          ></TextInput>
+          <TextInput
             placeholder="Password"
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
-            flex={1}
-          />
+            secureTextEntry={true}
+            style={{
+              margin: 10,
+              backgroundColor: "#e0e0e0",
+              width: "95%",
+              height: 55,
+              borderRadius: 10,
+              borderColor: "black",
+              borderWidth: 1,
+              paddingLeft: 7,
+              fontSize: 16,
+            }}
+          ></TextInput>
         </View>
         <View
           style={{
@@ -98,7 +168,11 @@ const CreateAccountScreen = () => {
             alignItems: "center",
           }}
         >
-          <BlueButton Placeholder="Create" Width={"30%"} Aligning={"center"} />
+          <Button
+            title="Create Account"
+            color="#54a0ff"
+            onPress={handleCreateAccount}
+          />
         </View>
         <View
           style={{
@@ -128,6 +202,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     flexDirection: "column",
+    backgroundColor: "#FFFDF8",
   },
   Top: {
     flex: 0.09,
@@ -135,7 +210,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignContent: "flex-start",
     alignItems: "flex-start",
-    backgroundColor: "red",
   },
 });
 

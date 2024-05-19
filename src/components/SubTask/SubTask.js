@@ -1,13 +1,6 @@
 import React, { useState } from "react";
 import { Text, View, StyleSheet } from "react-native";
 import CheckBox from "../CheckBox/CheckBox";
-//import moment from "moment";
-import {
-  MaterialIcons,
-  Feather,
-  FontAwesome6,
-  MaterialCommunityIcons,
-} from "@expo/vector-icons";
 
 const SubTask = ({ SubTaskText }) => {
   const [isSelected, setSelection] = useState(false);
@@ -19,12 +12,19 @@ const SubTask = ({ SubTaskText }) => {
           isChecked={isSelected}
           onCheck={() => setSelection(!isSelected)}
           Size={20}
-          Color={"#70b4ff"}
-          RingColor={"#4e7db2"}
+          Color={"black"}
+          RingColor={"black"}
         />
       </View>
       <View style={styles.Task_Section}>
-        <Text style={styles.title}>{SubTaskText}</Text>
+        <Text
+          style={[
+            styles.title,
+            isSelected && { textDecorationLine: "line-through" },
+          ]}
+        >
+          {SubTaskText}
+        </Text>
       </View>
     </View>
   );
@@ -35,7 +35,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     width: "auto",
     height: 45,
-    flexShrink: 0,
     borderRadius: 10,
     margin: 3,
     borderBlockColor: "black",

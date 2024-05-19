@@ -1,10 +1,15 @@
 import React from "react";
 import { View, Text, StyleSheet, TextInput } from "react-native";
 
-const InputField = ({ placeholder, flex, width }) => {
+const InputField = ({ placeholder, flex, width, value, setValue }) => {
   return (
     <View style={styles.root} flex={flex} width={width}>
-      <TextInput style={styles.input} placeholder={placeholder} />
+      <TextInput
+        style={styles.input}
+        placeholder={placeholder}
+        value={value}
+        onChange={setValue}
+      />
     </View>
   );
 };

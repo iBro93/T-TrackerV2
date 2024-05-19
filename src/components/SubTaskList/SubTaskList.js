@@ -1,45 +1,30 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Text, View, StyleSheet, SafeAreaView, ScrollView } from "react-native";
-import Task from "../Task";
-import { AntDesign } from "@expo/vector-icons";
 import SubTask from "../SubTask/SubTask";
-import BlueButton from "../BlueButton";
 
-const SubTaskList = () => {
+const SubTaskList = (subtaskText) => {
+  const [getsubtaskText, setSubtaskText] = useState([]);
+
+  useEffect(() => {
+    let lastSubtask = "";
+    for (let x in subtaskText) {
+      lastSubtask = subtaskText[x];
+    }
+    setSubtaskText(lastSubtask);
+  }, [subtaskText]);
+
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.Middele_Section}>
         <ScrollView>
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
-          <SubTask SubTaskText="Sub Task 1" />
+          {getsubtaskText.length === 0 ? (
+            <Text>No subtasks</Text>
+          ) : (
+            getsubtaskText.map((item, index) => (
+              <SubTask key={index} SubTaskText={item} />
+            ))
+          )}
         </ScrollView>
-        <BlueButton
-          ButtonText="Add Sub Task"
-          Width={"20%"}
-          Position={"absolute"}
-          iconName="plus"
-          Aligning={"flex-end"}
-          Bottom={5}
-        />
       </View>
     </SafeAreaView>
   );
@@ -47,7 +32,6 @@ const SubTaskList = () => {
 
 const styles = StyleSheet.create({
   root: {
-    //paddingTop: 20,
     flex: 1,
     flexDirection: "column",
   },
