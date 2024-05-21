@@ -1,19 +1,22 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { Pressable, StyleSheet, Text, View, Alert } from "react-native";
-import { AntDesign, MaterialIcons, FontAwesome6 } from "@expo/vector-icons";
+import { FontAwesome6 } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { UserContextLogIn } from "../../user";
-import { useContext } from "react";
 import {
   deleteUser,
   reauthenticateWithCredential,
   EmailAuthProvider,
 } from "firebase/auth";
 import Dialog from "react-native-dialog";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { auth } from "../../firebase/firebaseConfig"; // Ensure the correct import path
 
 const ProfileScreen = () => {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [password, setPassword] = useState("");
+  const { user, setUser } = useContext(UserContextLogIn);
+  const navigation = useNavigation();
 
   const showDialog = () => {
     setDialogVisible(true);
@@ -23,9 +26,6 @@ const ProfileScreen = () => {
     setDialogVisible(false);
   };
 
-  const { user, setUser } = useContext(UserContextLogIn);
-  const navigation = useNavigation();
-
   const handleDelete = async () => {
     try {
       if (user) {
@@ -34,26 +34,34 @@ const ProfileScreen = () => {
           user.email, // user's email
           password // user's password
         );
-        await reauthenticateWithCredential(user, credential);
+        await reauthenticateWithCredential(auth.currentUser, credential); // Use auth.currentUser
 
         // Now delete the user
-        await deleteUser(user);
+        await deleteUser(auth.currentUser); // Use auth.currentUser
         setUser(null);
 
         // Display a message informing the user that their account has been deleted
         Alert.alert(
           "Account Deleted",
           "Your account has been deleted. You need to sign up again to continue.",
-          [{ text: "OK" }]
+          [
+            {
+              text: "OK",
+              onPress: async () => {
+                await AsyncStorage.removeItem("user");
+                navigation.navigate("LoginScreen");
+              },
+            },
+          ]
         );
       }
     } catch (error) {
       console.error(error);
+      Alert.alert(
+        "Error",
+        "An error occurred while deleting your account. Please try again."
+      );
     }
-  };
-
-  const onPressDeleteAccount = async () => {
-    showDialog();
   };
 
   return (
@@ -64,6 +72,8 @@ const ProfileScreen = () => {
           Enter your password to confirm account deletion
         </Dialog.Description>
         <Dialog.Input
+          placeholder="Password"
+          color="black"
           secureTextEntry={true}
           onChangeText={(password) => setPassword(password)}
         />
@@ -101,8 +111,8 @@ const ProfileScreen = () => {
           alignItems: "center",
         }}
       >
-        <Pressable onPress={onPressDeleteAccount}>
-          <Text style={{ paddingTop: 10, fontSize: 16, color: "#c61010" }}>
+        <Pressable onPress={showDialog}>
+          <Text style={{ paddingTop: 10, fontSize: 16, color: "black" }}>
             Delete account
           </Text>
         </Pressable>
@@ -125,4 +135,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 });
+
 export default ProfileScreen;

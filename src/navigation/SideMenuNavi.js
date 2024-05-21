@@ -1,30 +1,46 @@
 import React from "react";
-import { NavigationContainer, useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
+import { createDrawerNavigator } from "@react-navigation/drawer";
 import HomeScreen from "../screens/HomeScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import NotificationScreen from "../screens/NotificationScreen";
-import { createDrawerNavigator } from "@react-navigation/drawer";
 import SideMenu from "../screens/SideMenu";
 import InputField from "../components/InputField";
 import { View, Alert } from "react-native";
-import { MainScreens } from "../navigation/MainScreens";
-import { MaterialIcons, AntDesign, Entypo } from "@expo/vector-icons";
+import { MaterialIcons, Entypo } from "@expo/vector-icons";
 import { TouchableOpacity } from "react-native-gesture-handler";
 import TaskScreen from "../screens/TaskScreen";
 import NewTask from "../screens/NewTask";
 import { UserContextLogIn } from "../user";
 import { useContext } from "react";
 import EditTask from "../screens/EditTask";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { auth } from "../firebase/firebaseConfig";
 
 const SideMenuNavi = () => {
   const navigator = useNavigation();
+
   const { setUser } = useContext(UserContextLogIn);
+  const onPressLogout = async () => {
+    try {
+      // Clear user info from AsyncStorage
+      await AsyncStorage.removeItem("user");
+
+      // Sign out from Firebase
+      await auth.signOut();
+
+      // Update user context
+      setUser(null);
+    } catch (error) {
+      console.log("Error logging out: ", error);
+      Alert.alert(
+        "Error",
+        "An error occurred while logging out. Please try again."
+      );
+    }
+  };
 
   const Drawer = createDrawerNavigator();
-
-  const onPressLogout = () => {
-    setUser(null);
-  };
   const onPressDots = () => {
     Alert.alert("Dots pressed");
   };

@@ -1,28 +1,59 @@
-import React, { useState } from "react";
-import {
-  Pressable,
-  Text,
-  Modal,
-  View,
-  StyleSheet,
-  SafeAreaView,
-  ScrollView,
-  Alert,
-} from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, StyleSheet, SafeAreaView, ScrollView } from "react-native";
 import TaskList from "../../components/TaskList";
-import InputField from "../../components/InputField";
 import BlueButton from "../../components/BlueButton";
-import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
-import { TextInput, TouchableOpacity } from "react-native-gesture-handler";
-import { AntDesign } from "@expo/vector-icons";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
-import PriorityScreen from "../PriorityScreen/PriorityScreen";
-import NewTask from "../NewTask/NewTask";
+import { TouchableOpacity } from "react-native-gesture-handler";
+import { get } from "firebase/database";
+import { UserContextLogIn } from "../../user";
+import { useContext } from "react";
+import {
+  db,
+  collection,
+  getDocs,
+  deleteDoc,
+  doc,
+} from "../../firebase/firebaseConfig";
+import { getDoc } from "firebase/firestore";
 
 const HomeScreen = () => {
+  const navigation = useNavigation();
+  const NewTaskScreen = () => {
+    navigation.navigate("NewTask");
+  };
+  const { user } = useContext(UserContextLogIn);
+
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [tasks, setTasks] = useState([]);
+
+  const fetchTasks = async (userData) => {
+    try {
+      console.log("Fetching tasks for user", userData.uid);
+      const querySnapshot = await getDocs(
+        collection(db, "users", userData.uid, "tasks")
+      );
+      const recivedData = querySnapshot.docs.map((doc) => {
+        return { id: doc.id, ...doc.data() };
+      });
+      setTasks(recivedData);
+      setIsLoaded(true);
+    } catch (error) {
+      console.log("Error fetching tasks", error);
+    }
+  };
+
+  useEffect(() => {
+    if (user) {
+      fetchTasks(user);
+    }
+  }, [user]);
+
+  for (x in tasks) {
+    console.log("Tasks HomeScreens line 36:   ", tasks[x]);
+  }
+
   //fake data for testing
-  const tasks = [
+  const Fake_Tasks = [
     {
       id: "1",
       title: "Complete project proposal",
@@ -170,67 +201,15 @@ const HomeScreen = () => {
     },
   ];
 
-  const [newTaskTitle, setNewTaskTitle] = useState("");
-  const [newTaskDescription, setNewTaskDescription] = useState("");
-
-  //function to add new task
-  const addNewTask = () => {
-    const newTask = {
-      id: tasks.length + 1,
-      title: newTaskTitle,
-      description: newTaskDescription,
-      subtask: [],
-      category: "",
-      priority: "",
-      dueDate: "",
-      dueTime: "",
-      reminders: "",
-      isDone: false,
-    };
-
-    setNewTaskTitle("");
-    setNewTaskDescription("");
-
-    setTasks([...tasks, newTask]);
-  };
-
-  const [newTaks, setNewTask] = useState("");
-
-  const onPressNewTaskTEST = () => {
-    setNewTask("New Task");
-  };
-
-  const [isArrowDown, setArrowDirection] = useState(true);
-  const [isPriorArrowDown, setPriorArrowDirection] = useState(true);
-  const [modalVisible, setModalVisible] = useState(false);
-  const navigation = useNavigation();
-
-  const [isPriorListVisible, setPriorListVisible] = useState(true);
-  const [isListVisible, setListVisible] = useState(true);
-
-  const toggleListVisibility = () => {
-    setListVisible(!isListVisible);
-    setArrowDirection(!isArrowDown);
-  };
-  const togglePriorListVisibility = () => {
-    setPriorListVisible(!isPriorListVisible);
-    setPriorArrowDirection(!isPriorArrowDown);
-  };
-
-  const onPressNewTask = () => {
-    setModalVisible(true);
-  };
-
   // Sort tasks by date
   // Sort tasks by date and time
-  const sortedTasks = tasks.sort((a, b) => {
+  const sortedTasks = Fake_Tasks.sort((a, b) => {
     const dateA = new Date(a.dueDate);
     const dateB = new Date(b.dueDate);
     return dateA - dateB;
   });
 
   // Get today's date
-
   const today = new Date();
 
   // Filter tasks into three main lists: previous, today, future
@@ -248,10 +227,6 @@ const HomeScreen = () => {
     const taskDate = new Date(task.dueDate);
     return taskDate > today;
   });
-
-  const NewTaskScreen = () => {
-    navigation.navigate("NewTask");
-  };
 
   return (
     <SafeAreaView style={styles.root}>
