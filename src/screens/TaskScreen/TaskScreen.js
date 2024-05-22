@@ -15,22 +15,13 @@ import { setPriority } from "firebase/database";
 
 const TaskScreen = ({ route }) => {
   const data = route.params;
+  console.log("TaskScreen data", data);
   const navigation = useNavigation();
   const goBBack = navigation.goBack;
   const [isSelected, setSelection] = useState(false);
 
-  const DueDate = data.dueDate;
-  const ReminderDate = data.reminder;
-
-  console.log(data.dueDate);
-
-  const DateAndTime = DueDate.split("T");
-  const Datef = DateAndTime[0];
-  const Timef = DateAndTime[1].split(":");
-
-  const ReminderDandT = ReminderDate.split("T");
-  const RDatef = ReminderDandT[0];
-  const RTimef = ReminderDandT[1].split(":");
+  const DueDate = new Date(data.dueDate);
+  const ReminderDate = data.reminder.toDate();
 
   let iconName = {
     name: "minus",
@@ -89,7 +80,7 @@ const TaskScreen = ({ route }) => {
             flex: 1,
           }}
         >
-          <SubTaskList subtaskText={data.subtask} />
+          <SubTaskList subtaskText={data.subtaskList} />
         </View>
       </View>
       <View style={styles.Bottom_Section}>
@@ -159,7 +150,7 @@ const TaskScreen = ({ route }) => {
             <FontAwesome name="calendar" size={22} color="black" />
             <Text style={{ fontSize: 16 }}>Due Date: </Text>
             <Text style={{ fontSize: 16, fontWeight: "bold" }}>
-              {"Date: " + Datef}
+              {"Date: " + DueDate.toLocaleDateString()}
             </Text>
           </View>
           <View
@@ -175,7 +166,7 @@ const TaskScreen = ({ route }) => {
             <MaterialIcons name="access-time" size={22} color="black" />
             <Text style={{ fontSize: 16 }}>Time: </Text>
             <Text style={{ fontSize: 16, fontWeight: "bold" }}>
-              {Timef[0] + ":" + Timef[1]}
+              {DueDate.toLocaleTimeString().slice(0, 5)}
             </Text>
           </View>
         </View>
@@ -206,7 +197,7 @@ const TaskScreen = ({ route }) => {
             />
             <Text style={{ fontSize: 16 }}>Reminder:</Text>
             <Text style={{ fontSize: 16, fontWeight: "bold" }}>
-              {"Date: " + RDatef}
+              {"Date: " + ReminderDate.toLocaleDateString()}
             </Text>
           </View>
           <View
@@ -222,7 +213,7 @@ const TaskScreen = ({ route }) => {
             <MaterialIcons name="access-time" size={22} color="black" />
             <Text style={{ fontSize: 16 }}>Time: </Text>
             <Text style={{ fontSize: 16, fontWeight: "bold" }}>
-              {RTimef[0] + ":" + RTimef[1]}
+              {ReminderDate.toLocaleTimeString().slice(0, 5)}
             </Text>
           </View>
         </View>

@@ -22,9 +22,9 @@ const Task = ({
 
   // navigate to the TaskScreen when a task is pressed and pass the task data.
 
-  const DateAndTime = Date.split("T");
+  /*   const DateAndTime = Date.split("T");
   const Datef = DateAndTime[0];
-  const Timef = DateAndTime[1].split(":");
+  const Timef = DateAndTime[1].split(":"); */
 
   // Icon for the reminder, description, and repeat
   if (Reminder.length > 0) {
@@ -112,7 +112,10 @@ const Task = ({
         <View style={styles.Bottom_Section}>
           <View style={styles.Date_Time_Section}>
             <Text style={{ fontWeight: "600" }}>
-              {"Date: " + Datef + " " + ", Time: " + Timef[0] + ":" + Timef[1]}
+              {"Date: " + Date.toLocaleDateString() + "     "}
+            </Text>
+            <Text style={{ fontWeight: "600" }}>
+              {"Time: " + Date.toLocaleTimeString().slice(0, 5)}
             </Text>
           </View>
           <View style={styles.Icone_Section}>
@@ -184,9 +187,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   Date_Time_Section: {
+    flexDirection: "row",
     flex: 0.7,
-    justifyContent: "center",
-    alignItems: "flex-start",
+    justifyContent: "flex-start",
+    alignItems: "flex-end",
+    paddingBottom: 5,
   },
   Icone_Section: {
     flex: 0.3,

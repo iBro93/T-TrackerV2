@@ -6,11 +6,13 @@ const SubTaskList = (subtaskText) => {
   const [getsubtaskText, setSubtaskText] = useState([]);
 
   useEffect(() => {
-    let lastSubtask = "";
-    for (let x in subtaskText) {
-      lastSubtask = subtaskText[x];
+    if (subtaskText !== undefined) {
+      let lastSubtask = "";
+      for (let x in subtaskText) {
+        lastSubtask = subtaskText[x];
+      }
+      setSubtaskText(lastSubtask);
     }
-    setSubtaskText(lastSubtask);
   }, [subtaskText]);
 
   return (

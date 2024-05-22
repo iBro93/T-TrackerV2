@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from "react";
-import { View, StyleSheet, SafeAreaView, ScrollView } from "react-native";
+import { Text, View, StyleSheet, SafeAreaView, ScrollView } from "react-native";
 import TaskList from "../../components/TaskList";
 import BlueButton from "../../components/BlueButton";
 import { useNavigation } from "@react-navigation/native";
-import { TouchableOpacity } from "react-native-gesture-handler";
-import { get } from "firebase/database";
+import { FlatList, TouchableOpacity } from "react-native-gesture-handler";
+import { get, set } from "firebase/database";
 import { UserContextLogIn } from "../../user";
 import { useContext } from "react";
+import Icon from "react-native-vector-icons/FontAwesome";
+
 import {
   db,
   collection,
@@ -23,12 +25,16 @@ const HomeScreen = () => {
   };
   const { user } = useContext(UserContextLogIn);
 
-  const [isLoaded, setIsLoaded] = useState(false);
   const [tasks, setTasks] = useState([]);
 
-  const fetchTasks = async (userData) => {
+  const [previousTasks, setPreviousTasks] = useState([]);
+  const [todayTasks, setTodayTasks] = useState([]);
+  const [futureTasks, setFutureTasks] = useState([]);
+
+  const fetchTasks = async () => {
     try {
-      console.log("Fetching tasks for user", userData.uid);
+      const userData = user;
+
       const querySnapshot = await getDocs(
         collection(db, "users", userData.uid, "tasks")
       );
@@ -36,24 +42,28 @@ const HomeScreen = () => {
         return { id: doc.id, ...doc.data() };
       });
       setTasks(recivedData);
-      setIsLoaded(true);
+      console.log("Tasks fetched", recivedData);
     } catch (error) {
       console.log("Error fetching tasks", error);
     }
   };
 
   useEffect(() => {
-    if (user) {
-      fetchTasks(user);
+    if (tasks) {
+      filterTasks(tasks);
     }
-  }, [user]);
+  }, [tasks]);
 
-  for (x in tasks) {
-    console.log("Tasks HomeScreens line 36:   ", tasks[x]);
-  }
+  useEffect(() => {
+    if (user) {
+      fetchTasks();
+    }
+  }, []);
+
+  const Fake_Tasks = [];
 
   //fake data for testing
-  const Fake_Tasks = [
+  /* const Fake_Tasks = [
     {
       id: "1",
       title: "Complete project proposal",
@@ -199,41 +209,52 @@ const HomeScreen = () => {
       repeat: "None",
       isDone: false,
     },
-  ];
+  ];*/
 
   // Sort tasks by date
-  // Sort tasks by date and time
-  const sortedTasks = Fake_Tasks.sort((a, b) => {
-    const dateA = new Date(a.dueDate);
-    const dateB = new Date(b.dueDate);
-    return dateA - dateB;
-  });
+  const filterTasks = (tasks) => {
+    const now = new Date();
+    const todayStart = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
+    );
+    const todayEnd = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + 1
+    );
 
+    const previous = [];
+    const today = [];
+    const future = [];
+
+    tasks.forEach((task) => {
+      const dueDate = task.dueDate.toDate();
+      task.dueDate = dueDate;
+
+      if (dueDate < todayStart) {
+        previous.push(task);
+      } else if (dueDate >= todayStart && dueDate < todayEnd) {
+        today.push(task);
+      } else {
+        future.push(task);
+      }
+    });
+
+    setPreviousTasks(previous);
+    setTodayTasks(today);
+    setFutureTasks(future);
+  };
   // Get today's date
   const today = new Date();
-
-  // Filter tasks into three main lists: previous, today, future
-  const previousTasks = sortedTasks.filter((task) => {
-    const taskDate = new Date(task.dueDate);
-    return taskDate < today;
-  });
-
-  const todayTasks = sortedTasks.filter((task) => {
-    const taskDate = new Date(task.dueDate);
-    return taskDate.toDateString() === today.toDateString();
-  });
-
-  const futureTasks = sortedTasks.filter((task) => {
-    const taskDate = new Date(task.dueDate);
-    return taskDate > today;
-  });
 
   return (
     <SafeAreaView style={styles.root}>
       <ScrollView style={styles.Middele_Section}>
-        <TaskList Title={"Previous"} data={previousTasks} />
-        <TaskList Title={"Today"} data={todayTasks} />
-        <TaskList Title={"Future"} data={futureTasks} />
+        {previousTasks && <TaskList Title={"Previous"} data={previousTasks} />}
+        {todayTasks && <TaskList Title={"Today"} data={todayTasks} />}
+        {futureTasks && <TaskList Title={"Future"} data={futureTasks} />}
       </ScrollView>
 
       <View
@@ -253,6 +274,28 @@ const HomeScreen = () => {
             Height={"50"}
             Bottom={10}
           />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={{
+            backgroundColor: "#54a0ff",
+            position: "absolute",
+            bottom: 20,
+            left: -150,
+            paddingTop: 10,
+            paddingBottom: 10,
+            paddingLeft: 20,
+            paddingRight: 20,
+            borderRadius: 20,
+            height: 50,
+            alignItems: "center",
+            justifyContent: "center",
+            borderColor: "black",
+            borderWidth: 1,
+          }}
+          onPress={fetchTasks}
+        >
+          <Icon name="refresh" size={20} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
     </SafeAreaView>

@@ -1,12 +1,29 @@
 import React, { useState, useEffect } from "react";
-import { Text, View, StyleSheet, SafeAreaView, ScrollView } from "react-native";
+import {
+  Text,
+  View,
+  StyleSheet,
+  SafeAreaView,
+  ScrollView,
+  Alert,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import Task from "../Task";
 import { AntDesign } from "@expo/vector-icons";
 import { TouchableOpacity } from "react-native-gesture-handler";
+import {
+  db,
+  collection,
+  getDocs,
+  deleteDoc,
+  doc,
+} from "../../firebase/firebaseConfig";
+import { UserContextLogIn } from "../../user";
+import { useContext } from "react";
 
 // TaskList component is a list of tasks with a title.
 const TaskList = ({ Title, data }) => {
+  const { user } = useContext(UserContextLogIn);
   const navigation = useNavigation();
 
   // Tiltle is the title of the list and data is the array of tasks.
@@ -25,11 +42,9 @@ const TaskList = ({ Title, data }) => {
     setListVisible(!isListVisible);
     setArrowDirection(!isArrowDown);
   };
-
   const onPressTask = (data) => {
     navigation.navigate("TaskScreen", data);
   };
-
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.Middele_Section}>
@@ -44,12 +59,18 @@ const TaskList = ({ Title, data }) => {
         {isListVisible && (
           <ScrollView data={data} key={data.id}>
             {data.map((data) => (
-              <TouchableOpacity key={data.id} onPress={() => onPressTask(data)}>
+              <TouchableOpacity
+                key={data.id}
+                onPress={() => onPressTask(data)}
+                onLongPress={() => {
+                  deleteDoc(doc(db, "users", user.uid, "tasks", data.id));
+                  Alert.alert("Task has been deleted");
+                }}
+              >
                 <Task
                   TaskText={data.title}
                   Catagory={data.category}
                   Date={data.dueDate}
-                  Time={data.dueTime}
                   Priority={data.priority}
                   Reminder={data.reminder}
                   Discription={data.description}
